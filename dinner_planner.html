@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Dinner Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .tab.active {
+            background: white;
+            color: #ff6b6b;
+            border-bottom: 3px solid #ff6b6b;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .meal-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .meal-card:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 5px 15px rgba(255,107,107,0.2);
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .meal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .protein-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .protein-beef { background: #e74c3c; }
+        .protein-chx { background: #f39c12; }
+        .protein-other { background: #27ae60; }
+        .protein-fish { background: #3498db; }
+
+        .favorites {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .favorite-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .dani-fav { background: #ff69b4; color: white; }
+        .dan-fav { background: #4169e1; color: white; }
+        .landen-fav { background: #32cd32; color: white; }
+        .landen-dislike { background: #dc143c; color: white; }
+
+        .edit-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .edit-btn:hover {
+            background: #ee5a24;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .weekly-plan, .monthly-plan {
+            display: grid;
+            gap: 15px;
+        }
+
+        .day-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .day-card:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 5px 15px rgba(255,107,107,0.2);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .day-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .ingredients-toggle {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .ingredients-toggle:hover {
+            background: #495057;
+        }
+
+        .ingredients-list {
+            display: none;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .ingredients-list.show {
+            display: block;
+        }
+
+        .ingredient-category {
+            margin-bottom: 10px;
+        }
+
+        .ingredient-category h4 {
+            color: #495057;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .ingredient-category ul {
+            list-style: none;
+            padding-left: 15px;
+        }
+
+        .ingredient-category li {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+        }
+
+        .monthly-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .month-day {
+            aspect-ratio: 1;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .month-day:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 3px 10px rgba(255,107,107,0.2);
+        }
+
+        .month-day.sunday {
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .month-day.eating-out {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .meal-name {
+            font-size: 0.7rem;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                padding: 15px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .monthly-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 5px;
+            }
+
+            .month-day {
+                padding: 5px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Family Dinner Planner</h1>
+            <p>Plan healthy, budget-friendly meals for your family</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('master-list')">Master List</button>
+            <button class="tab" onclick="showTab('weekly-plan')">Weekly Plan</button>
+            <button class="tab" onclick="showTab('monthly-plan')">Monthly Plan</button>
+        </div>
+
+        <!-- Master List Tab -->
+        <div id="master-list" class="tab-content active">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Protein:</label>
+                    <select id="protein-filter">
+                        <option value="">All Proteins</option>
+                        <option value="Ground">Ground Beef</option>
+                        <option value="Stew">Stew Beef</option>
+                        <option value="Steak">Steak</option>
+                        <option value="Roast">Roast</option>
+                        <option value="Chx">Chicken</option>
+                        <option value="Pork">Pork</option>
+                        <option value="Fish">Fish</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Favorite:</label>
+                    <select id="favorite-filter">
+                        <option value="">All Meals</option>
+                        <option value="dani">Dani's Favorites</option>
+                        <option value="dan">Dan's Favorites</option>
+                        <option value="landen">Landen's Favorites</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Search:</label>
+                    <input type="text" id="search-filter" placeholder="Search meals...">
+                </div>
+            </div>
+
+            <div id="meals-container">
+                <!-- Meals will be populated here -->
+            </div>
+        </div>
+
+        <!-- Weekly Plan Tab -->
+        <div id="weekly-plan" class="tab-content">
+            <button class="generate-btn" onclick="generateWeeklyPlan()">Generate Weekly Plan</button>
+            <div id="weekly-container" class="weekly-plan">
+                <!-- Weekly plan will be generated here -->
+            </div>
+        </div>
+
+        <!-- Monthly Plan Tab -->
+        <div id="monthly-plan" class="tab-content">
+            <button class="generate-btn" onclick="generateMonthlyPlan()">Generate Monthly Plan</button>
+            <div id="monthly-container">
+                <!-- Monthly plan will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Meal data from your CSV
+        const meals = [
+            {id: 1, name: "Spaghetti with Meat Sauce", protein: "Ground", cold: "Frozen meatballs (opt), parm", fresh: "", pantry: "pasta, tomato sauce", other: "", new: false, daniF: 1, danF: 0, landenF: 1},
+            {id: 2, name: "Meatball Subs", protein: "Ground", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 0, danF: 0, landenF: 1},
+            {id: 3, name: "Tacos", protein: "Ground", cold: "cheese, sour cream", fresh: "lettuce, tomato, onion, cilantro", pantry: "tortillas, shells, salsa, olives, taco sauce", other: "Avacado (opt)", new: false, daniF: 1, danF: 1, landenF: 1},
+            {id: 4, name: "Taco Pizza", protein: "Ground", cold: "cheese", fresh: "lettuce, tomato", pantry: "taco sauce, refried beans, taco chips", other: "GF Crust", new: false, daniF: 1, danF: 1, landenF: 1},
+            {id: 5, name: "Meatloaf", protein: "Ground", cold: "egg, worcestershire", fresh: "onion, garlic", pantry: "GF breadcrumbs", other: "ketchup mustard", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 6, name: "Smash Burgers", protein: "Ground", cold: "cheese", fresh: "onion", pantry: "", other: "buns", new: false, daniF: 1, danF: 1, landenF: 0},
+            {id: 7, name: "Sloppy Joes", protein: "Ground", cold: "", fresh: "", pantry: "sloppy joe sauce", other: "buns", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 8, name: "Lasagna", protein: "Ground", cold: "ricotta, mozz, parm", fresh: "garlic, onion", pantry: "GF noodles, tomato sauce", other: "", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 9, name: "Chili", protein: "Ground", cold: "", fresh: "onion, garlic", pantry: "beans, tomato sauce, diced tomatoes", other: "chili powder, cumin, V8 (opt)", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 10, name: "Taco Casserole", protein: "Ground", cold: "", fresh: "", pantry: "", other: "", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 11, name: "Korean Beef Bowl", protein: "Ground", cold: "", fresh: "onion, cilantro (opt)", pantry: "rice, soy sauce", other: "brown sugar", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 12, name: "Stuffed Peppers", protein: "Ground", cold: "cheese", fresh: "tomatoes, onion, garlic, bell peppers", pantry: "rice, canned tomatoes", other: "", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 13, name: "Tater Tot Casserole", protein: "Ground", cold: "tater tots, cheese, green beans, onion, garlic", fresh: "", pantry: "cream of soup", other: "", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 14, name: "Beef & Rice Skillet Meal", protein: "Ground", cold: "cheese", fresh: "tomatoes, onion, garlic, bell pepper", pantry: "rice, taco seasoning, beans", other: "", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 15, name: "Nachos", protein: "Ground", cold: "queso cheese", fresh: "", pantry: "chips", other: "", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 16, name: "Shepherd's Pie", protein: "Ground", cold: "", fresh: "", pantry: "", other: "", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 17, name: "Beef Stir Fry", protein: "Stew", cold: "Broccoli", fresh: "onion, pepper", pantry: "sauce, rice", other: "stir fry veggies", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 18, name: "Beef Stroganoff", protein: "Stew", cold: "sour cream", fresh: "mushrooms, onion, garlic", pantry: "", other: "", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 19, name: "Basic Seasoned Steaks", protein: "Steak", cold: "frozen veggie", fresh: "potatoes", pantry: "", other: "", new: false, daniF: 0, danF: 1, landenF: 0},
+            {id: 20, name: "Mississippi Pot Roast", protein: "Roast", cold: "butter", fresh: "", pantry: "beef bouillon, jar peppers, ranch packet", other: "", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 21, name: "Traditional Roast Beef", protein: "Roast", cold: "", fresh: "potatoe, carrot, onion", pantry: "bouillon, broth", other: "", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 22, name: "Pork Roast", protein: "Pork", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 0, danF: 0, landenF: 0},
+            {id: 23, name: "Brats", protein: "Pork", cold: "", fresh: "onions", pantry: "buns", other: "beer", new: false, daniF: 1, danF: 0, landenF: 1},
+            {id: 24, name: "Pork Chops", protein: "Pork", cold: "", fresh: "", pantry: "", other: "", new: false, daniF: 1, danF: 0, landenF: 1},
+            {id: 25, name: "Pork Ribs", protein: "Pork", cold: "", fresh: "", pantry: "BBQ", other: "", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 26, name: "Pulled Pork Sandwiches", protein: "Pork", cold: "", fresh: "", pantry: "", other: "", new: false, daniF: 0, danF: 0, landenF: 1},
+            {id: 27, name: "Ham Hock & Bean Soup", protein: "Pork", cold: "", fresh: "onion, garlic, carrots", pantry: "dried beans, broth", other: "bay leaf, celery", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 28, name: "Chicken Quesadillas/Tacos", protein: "Chx", cold: "cheese", fresh: "", pantry: "taco seasoning", other: "tortillas", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 29, name: "BBQ Chicken", protein: "Chx", cold: "", fresh: "", pantry: "BBQ sauce", other: "buns (opt)", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 30, name: "Buffalo Chicken Wings", protein: "Chx", cold: "ranch/blue cheese", fresh: "", pantry: "buffalo/mild sauce", other: "garlic/parm (opt)", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 31, name: "Air-Fried Chicken Wings", protein: "Chx", cold: "", fresh: "", pantry: "dry rub or sauce", other: "", new: false, daniF: 1, danF: 1, landenF: 0},
+            {id: 32, name: "Chicken Fajitas", protein: "Chx", cold: "", fresh: "onions, peppers", pantry: "", other: "tortillas", new: false, daniF: 0, danF: 1, landenF: 0},
+            {id: 33, name: "Chicken Parmesan", protein: "Chx", cold: "mozzarella cheese", fresh: "", pantry: "breading for chicken, marinara sauce", other: "", new: false, daniF: 0, danF: 1, landenF: 0},
+            {id: 34, name: "Grilled Chicken Sandwiches", protein: "Chx", cold: "cheese, mayo", fresh: "lettuce, tomato, avocado", pantry: "", other: "buns,fancy bread", new: false, daniF: 0, danF: 0, landenF: 1},
+            {id: 35, name: "Honey Garlic Chicken", protein: "Chx", cold: "butter", fresh: "garlic", pantry: "soy sauce, honey, onion powder", other: "", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 36, name: "Chicken Stir-Fry", protein: "Chx", cold: "Broccoli", fresh: "peppers, onion, cilantro (opt)", pantry: "sauce, rice, noodles", other: "water chestnut, baby corn", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 37, name: "Chicken & Rice Casserole", protein: "Chx", cold: "peas, shredded cheese, butter", fresh: "garlic, onion", pantry: "rice, cream soup", other: "", new: false, daniF: 0, danF: 1, landenF: 0},
+            {id: 38, name: "Chicken and Vegetable Soup", protein: "Chx", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 0, danF: 0, landenF: 0},
+            {id: 39, name: "Baked/Bread Chx Leg/thighs", protein: "Chx", cold: "", fresh: "potatoes, carrots, onions", pantry: "", other: "", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 40, name: "BBQ Chicken Pizza", protein: "Chx", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 1, danF: 0, landenF: 0},
+            {id: 41, name: "Chicken and Dumplings", protein: "Chx", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 0, danF: 0, landenF: 0},
+            {id: 42, name: "Chicken Alfredo", protein: "Chx", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 0, danF: 0, landenF: 0},
+            {id: 43, name: "Fried Chicken", protein: "Chx", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 0, danF: 0, landenF: 0},
+            {id: 44, name: "Grilled Kebobs", protein: "Other", cold: "", fresh: "mushroom, onion, pepper, tomato", pantry: "canned pinapple", other: "", new: false, daniF: 1, danF: 1, landenF: 0},
+            {id: 45, name: "Make-Your-Own Pizza", protein: "Other", cold: "cheese, pepperoni, sausage crumble", fresh: "onion, green pepper", pantry: "crust, pizza sauce", other: "", new: false, daniF: 1, danF: 0, landenF: 1},
+            {id: 46, name: "Italian Sausage Pasta Bake", protein: "Other", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 1, danF: 1, landenF: 0},
+            {id: 47, name: "Grilled Cheese & Tomato Soup", protein: "Other", cold: "cheese, butter", fresh: "", pantry: "bread, tomato soup", other: "", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 48, name: "Breakfast/Egg-Based Dishes", protein: "Other", cold: "eggs, hash browns", fresh: "cilantro (opt)", pantry: "pancakes", other: "tortillas", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 49, name: "Jambalaya", protein: "Other", cold: "turkey sausage or shrimp", fresh: "bell pepper, onion, garlic, tomatoes", pantry: "rice, broth, cajon seasoning", other: "", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 50, name: "Mac & Cheese", protein: "Other", cold: "milk, butter", fresh: "", pantry: "noodles, velveeta", other: "", new: false, daniF: 1, danF: 0, landenF: 0},
+            {id: 51, name: "Baked Potatoes with Toppings", protein: "Other", cold: "cheese, sour cream, butter", fresh: "", pantry: "", other: "chives", new: false, daniF: 0, danF: 1, landenF: 0},
+            {id: 52, name: "Baked Ziti", protein: "Other", cold: "", fresh: "", pantry: "", other: "", new: true, daniF: 0, danF: 0, landenF: 0},
+            {id: 53, name: "Hot dogs", protein: "Other", cold: "turkey dogs", fresh: "onion", pantry: "buns", other: "ketchup mustard", new: false, daniF: 0, danF: 0, landenF: 0},
+            {id: 54, name: "Fish Bake (white fish)", protein: "Fish", cold: "butter", fresh: "garlic", pantry: "", other: "lemon juice", new: false, daniF: 0, danF: 1, landenF: 1},
+            {id: 55, name: "Tuna Sandwich", protein: "Fish", cold: "", fresh: "", pantry: "", other: "", new: false, daniF: 0, danF: 1, landenF: 0}
+        ];
+
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Load content based on tab
+            if (tabName === 'master-list') {
+                loadMasterList();
+            }
+        }
+
+        // Load master list with filtering
+        function loadMasterList() {
+            const container = document.getElementById('meals-container');
+            const proteinFilter = document.getElementById('protein-filter').value;
+            const favoriteFilter = document.getElementById('favorite-filter').value;
+            const searchFilter = document.getElementById('search-filter').value.toLowerCase();
+
+            let filteredMeals = meals.filter(meal => {
+                // Protein filter
+                if (proteinFilter && meal.protein !== proteinFilter) return false;
+                
+                // Favorite filter
+                if (favoriteFilter) {
+                    if (favoriteFilter === 'dani' && meal.daniF === 0) return false;
+                    if (favoriteFilter === 'dan' && meal.danF === 0) return false;
+                    if (favoriteFilter === 'landen' && meal.landenF === 0) return false;
+                }
+                
+                // Search filter
+                if (searchFilter && !meal.name.toLowerCase().includes(searchFilter)) return false;
+                
+                return true;
+            });
+
+            container.innerHTML = filteredMeals.map(meal => `
+                <div class="meal-card">
+                    <div class="meal-header">
+                        <div>
+                            <div class="meal-title">${meal.name}</div>
+                            <span class="protein-badge protein-${meal.protein.toLowerCase()}">${meal.protein}</span>
+                        </div>
+                        <button class="edit-btn" onclick="editMeal(${meal.id})">Edit</button>
+                    </div>
+                    <div class="favorites">
+                        ${meal.daniF > 0 ? `<span class="favorite-badge dani-fav">Dani ×${meal.daniF}</span>` : ''}
+                        ${meal.danF > 0 ? `<span class="favorite-badge dan-fav">Dan ×${meal.danF}</span>` : ''}
+                        ${meal.landenF > 0 ? `<span class="favorite-badge landen-fav">Landen ×${meal.landenF}</span>` : ''}
+                        ${meal.landenF === 0 ? `<span class="favorite-badge landen-dislike">Landen Dislikes</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Edit meal function (placeholder)
+        function editMeal(mealId) {
+            alert(`Edit functionality for meal ${mealId} would be implemented here.`);
+        }
+
+        // Generate weekly plan
+        function generateWeeklyPlan() {
+            const container = document.getElementById('weekly-container');
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            
+            // Protein preference order: Beef (Ground, Stew, Steak, Roast), Chicken, Everything else
+            const proteinOrder = ['Ground', 'Stew', 'Steak', 'Roast', 'Chx', 'Pork', 'Fish', 'Other'];
+            
+            let weeklyMeals = [];
+            let lastProteins = [];
+            
+            for (let i = 0; i < 6; i++) { // Skip Sunday (on your own)
+                let availableMeals = meals.filter(meal => {
+                    // Don't repeat proteins more than 2 days in a row
+                    if (lastProteins.length >= 2) {
+                        const lastTwoProteins = lastProteins.slice(-2);
+                        if (lastTwoProteins.every(p => p === meal.protein)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+                
+                // Sort by protein preference
+                availableMeals.sort((a, b) => {
+                    const aIndex = proteinOrder.indexOf(a.protein);
+                    const bIndex = proteinOrder.indexOf(b.protein);
+                    return aIndex - bIndex;
+                });
+                
+                // Prefer meals with favorites
+                availableMeals.sort((a, b) => {
+                    const aFavorites = a.daniF + a.danF + a.landenF;
+                    const bFavorites = b.daniF + b.danF + b.landenF;
+                    return bFavorites - aFavorites;
+                });
+                
+                const selectedMeal = availableMeals[0];
+                weeklyMeals.push(selectedMeal);
+                lastProteins.push(selectedMeal.protein);
+            }
+            
+            container.innerHTML = days.map((day, index) => {
+                if (day === 'Sunday') {
+                    return `
+                        <div class="day-card">
+                            <div class="day-header">
+                                <div class="day-name">${day}</div>
+                            </div>
+                            <div style="color: #6c757d; font-style: italic;">On Your Own Day</div>
+                        </div>
+                    `;
+                }
+                
+                const meal = weeklyMeals[index];
+                return `
+                    <div class="day-card">
+                        <div class="day-header">
+                            <div class="day-name">${day}</div>
+                            <button class="ingredients-toggle" onclick="toggleIngredients('${day}')">Show Ingredients</button>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>${meal.name}</strong>
+                            <span class="protein-badge protein-${meal.protein.toLowerCase()}">${meal.protein}</span>
+                        </div>
+                        <div class="ingredients-list" id="ingredients-${day}">
+                            ${meal.cold ? `<div class="ingredient-category"><h4>Cold/Frozen:</h4><ul><li>${meal.cold}</li></ul></div>` : ''}
+                            ${meal.fresh ? `<div class="ingredient-category"><h4>Fresh:</h4><ul><li>${meal.fresh}</li></ul></div>` : ''}
+                            ${meal.pantry ? `<div class="ingredient-category"><h4>Pantry:</h4><ul><li>${meal.pantry}</li></ul></div>` : ''}
+                            ${meal.other ? `<div class="ingredient-category"><h4>Other:</h4><ul><li>${meal.other}</li></ul></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Generate monthly plan
+        function generateMonthlyPlan() {
+            const container = document.getElementById('monthly-container');
+            const currentDate = new Date();
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            
+            // Protein preference order
+            const proteinOrder = ['Ground', 'Stew', 'Steak', 'Roast', 'Chx', 'Pork', 'Fish', 'Other'];
+            
+            let monthlyMeals = [];
+            let lastProteins = [];
+            let eatingOutSaturdays = [];
+            
+            // Randomly select 1-2 Saturdays for eating out
+            const saturdays = [];
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                if (date.getDay() === 6) { // Saturday
+                    saturdays.push(day);
+                }
+            }
+            
+            const numEatingOut = Math.floor(Math.random() * 2) + 1; // 1 or 2
+            for (let i = 0; i < numEatingOut; i++) {
+                const randomIndex = Math.floor(Math.random() * saturdays.length);
+                eatingOutSaturdays.push(saturdays[randomIndex]);
+                saturdays.splice(randomIndex, 1);
+            }
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dayOfWeek = date.getDay();
+                
+                if (dayOfWeek === 0) { // Sunday
+                    monthlyMeals.push({ day, meal: null, type: 'sunday' });
+                } else if (eatingOutSaturdays.includes(day)) {
+                    monthlyMeals.push({ day, meal: null, type: 'eating-out' });
+                } else {
+                    let availableMeals = meals.filter(meal => {
+                        // Don't repeat proteins more than 2 days in a row
+                        if (lastProteins.length >= 2) {
+                            const lastTwoProteins = lastProteins.slice(-2);
+                            if (lastTwoProteins.every(p => p === meal.protein)) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    });
+                    
+                    // Sort by protein preference
+                    availableMeals.sort((a, b) => {
+                        const aIndex = proteinOrder.indexOf(a.protein);
+                        const bIndex = proteinOrder.indexOf(b.protein);
+                        return aIndex - bIndex;
+                    });
+                    
+                    // Prefer meals with favorites
+                    availableMeals.sort((a, b) => {
+                        const aFavorites = a.daniF + a.danF + a.landenF;
+                        const bFavorites = b.daniF + b.danF + b.landenF;
+                        return bFavorites - aFavorites;
+                    });
+                    
+                    const selectedMeal = availableMeals[0];
+                    monthlyMeals.push({ day, meal: selectedMeal, type: 'meal' });
+                    lastProteins.push(selectedMeal.protein);
+                }
+            }
+            
+            // Create calendar grid
+            let calendarHTML = '<div class="monthly-grid">';
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                calendarHTML += '<div class="month-day"></div>';
+            }
+            
+            // Add days of the month
+            monthlyMeals.forEach(({ day, meal, type }) => {
+                let dayClass = 'month-day';
+                let content = `<div class="day-number">${day}</div>`;
+                
+                if (type === 'sunday') {
+                    dayClass += ' sunday';
+                    content += '<div class="meal-name">On Your Own</div>';
+                } else if (type === 'eating-out') {
+                    dayClass += ' eating-out';
+                    content += '<div class="meal-name">Eating Out</div>';
+                } else {
+                    const proteinClass = meal.protein.toLowerCase();
+                    dayClass += ` protein-${proteinClass}`;
+                    content += `<div class="meal-name">${meal.name}</div>`;
+                    content += `<div style="font-size: 0.6rem; margin-top: 2px;">${meal.protein}</div>`;
+                }
+                
+                calendarHTML += `<div class="${dayClass}">${content}</div>`;
+            });
+            
+            calendarHTML += '</div>';
+            container.innerHTML = calendarHTML;
+        }
+
+        // Toggle ingredients visibility
+        function toggleIngredients(day) {
+            const ingredients = document.getElementById(`ingredients-${day}`);
+            const button = event.target;
+            
+            if (ingredients.classList.contains('show')) {
+                ingredients.classList.remove('show');
+                button.textContent = 'Show Ingredients';
+            } else {
+                ingredients.classList.add('show');
+                button.textContent = 'Hide Ingredients';
+            }
+        }
+
+        // Add event listeners for filters
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('protein-filter').addEventListener('change', loadMasterList);
+            document.getElementById('favorite-filter').addEventListener('change', loadMasterList);
+            document.getElementById('search-filter').addEventListener('input', loadMasterList);
+            
+            // Load initial master list
+            loadMasterList();
+        });
+    </script>
+</body>
+</html>
+
+

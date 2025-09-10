@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Family Meal Planner</title>
+  <style>
+    :root {
+      --bg: #0f1216;
+      --panel: #151a21;
+      --muted: #8a94a6;
+      --text: #e8ecf3;
+      --accent: #7dd3fc; /* cyan */
+      --accent-2: #a78bfa; /* violet */
+      --good: #34d399;
+      --warn: #f59e0b;
+      --bad: #f87171;
+      --card: #1b222c;
+      --border: #273142;
+      --chip: #222b36;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: linear-gradient(180deg, #0c1014, #0f1216 30%);
+      color: var(--text);
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(15,18,22,0.7);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 22px; margin: 0; letter-spacing: 0.4px; }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+    nav.tabs { display: flex; gap: 8px; margin-top: 12px; }
+    .tab-btn {
+      padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--chip); color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .tab-btn.active { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #0b0f13; border-color: transparent; }
+
+    main { max-width: 1100px; margin: 16px auto; padding: 0 16px 64px; }
+    section.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 16px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    label { font-size: 12px; color: var(--muted); }
+    input[type="text"], select, textarea, input[type="date"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px; outline: none;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .btn {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: #1f2631; color: var(--text); cursor: pointer; font-weight: 700; font-size: 14px;
+    }
+    .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #0b0f13; border-color: transparent; }
+    .btn.ghost { background: transparent; }
+    .btn.warn { background: #2a1f13; border-color: #4a3313; color: #fbbf24; }
+    .btn.bad { background: #2a1516; border-color: #4a1f21; color: #fb7185; }
+
+    .meal-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .meal-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--chip); color: var(--muted); }
+    .chip.good { color: var(--good); border-color: rgba(52,211,153,0.35); }
+    .chip.warn { color: var(--warn); border-color: rgba(245,158,11,0.35); }
+    .chip.bad  { color: var(--bad);  border-color: rgba(248,113,113,0.35); }
+
+    .kpis { display: flex; gap: 10px; flex-wrap: wrap; }
+    .kpis .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; }
+
+    .calendar { display: grid; gap: 10px; }
+    .calendar.week { grid-template-columns: repeat(7, 1fr); }
+    .calendar .day { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 100px; display: flex; flex-direction: column; }
+    .day .date { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .day .meal-name { font-weight: 700; font-size: 14px; }
+    .day .oyoline { color: var(--muted); font-style: italic; }
+
+    .week-ingredients { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 12px; }
+
+    .controls .row > * { flex: 1; }
+
+    .hidden { display: none !important; }
+
+    /* Tonight tab specific styles */
+    .tonight-main { margin-bottom: 16px; }
+    .tonight-meal-card {
+      background: linear-gradient(135deg, var(--card), #1f2631);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .tonight-meal-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .tonight-meal-details {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .tonight-meal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .no-meal-planned {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .suggestion-reason {
+      font-size: 11px;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    /* Meal form container */
+    .meal-form-container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .calendar.week { grid-template-columns: 1fr; }
+      .tonight-meal-actions { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>🍽️ Family Meal Planner</h1>
+      <div class="sub">Single-file app. Your data stays in your browser (localStorage).</div>
+      <nav class="tabs">
+        <button class="tab-btn" data-tab="tonight">🍽️ Tonight</button>
+        <button class="tab-btn active" data-tab="meals">Meals</button>
+        <button class="tab-btn" data-tab="planner">Planner</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TONIGHT TAB -->
+    <section id="tonight" class="panel hidden">
+      <h2 style="margin-top:0">🍽️ What's for dinner tonight?</h2>
+      
+      <div id="tonight-main" class="tonight-main">
+        <!-- Tonight's meal will be displayed here -->
+      </div>
+      
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="quick-actions">
+          <h3 style="margin-top:0">Quick Actions</h3>
+          <div class="row">
+            <button class="btn primary" id="btn-plan-tonight">Plan Tonight</button>
+            <button class="btn" id="btn-plan-week">Plan This Week</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn ghost" id="btn-whats-in-fridge">What's in the fridge?</button>
+            <button class="btn ghost" id="btn-shopping-list">Shopping List</button>
+          </div>
+        </div>
+        
+        <div class="context-info">
+          <h3 style="margin-top:0">Recent & Upcoming</h3>
+          <div id="recent-meals" class="sub"></div>
+        </div>
+      </div>
+      
+      <div class="suggestions" style="margin-top: 16px;">
+        <h3 style="margin-top:0">Smart Suggestions</h3>
+        <div id="suggestions-list" class="meal-list"></div>
+      </div>
+    </section>
+
+    <!-- MEALS TAB -->
+    <section id="meals" class="panel">
+      <h2 style="margin-top:0">Meals</h2>
+
+      <!-- Meal totals at the top -->
+      <div class="kpis" style="margin-bottom:16px;"></div>
+
+      <!-- Add Meal button and controls -->
+      <div class="row" style="margin-bottom:16px; justify-content: space-between; align-items: center;">
+        <button class="btn primary" id="btn-show-add-form" data-action="add">+ Add Meal</button>
+        <div class="row" style="gap: 8px;">
+          <input id="search" type="text" placeholder="Search meals…" style="width: 200px;"/>
+          <select id="flt-protein" style="width: 120px;">
+            <option value="">All proteins</option>
+            <option value="beef">Beef</option>
+            <option value="chicken">Chicken</option>
+            <option value="other">Other</option>
+          </select>
+          <select id="flt-favs" style="width: 120px;">
+            <option value="">Any favorite</option>
+            <option value="dani">Dani fav</option>
+            <option value="dan">Dan fav</option>
+            <option value="landen">Landen fav</option>
+          </select>
+          <select id="flt-new" style="width: 120px;">
+            <option value="">New or not</option>
+            <option value="true">New only</option>
+            <option value="false">Exclude new</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Meal form (hidden by default) -->
+      <div id="meal-form-container" class="meal-form-container hidden">
+        <div class="meal-form">
+          <div class="grid-2">
+            <div>
+              <label for="mf-name">Meal name</label>
+              <input id="mf-name" type="text" placeholder="e.g., Test Chicken" />
+            </div>
+            <div>
+              <label for="mf-protein">Protein</label>
+              <select id="mf-protein">
+                <option value="chicken">Chicken</option>
+                <option value="beef">Beef</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3" id="subtype-row" style="margin-top:8px;">
+            <div>
+              <label for="mf-beef-sub">Beef subtype</label>
+              <select id="mf-beef-sub">
+                <option value="">—</option>
+                <option value="ground">Ground</option>
+                <option value="roast">Roast</option>
+                <option value="stew">Stew</option>
+                <option value="steak">Steak</option>
+              </select>
+            </div>
+            <div>
+              <label for="mf-other-sub">Other subtype</label>
+              <select id="mf-other-sub">
+                <option value="">—</option>
+                <option value="pork">Pork</option>
+                <option value="fish">Fish</option>
+                <option value="vegetarian">Vegetarian</option>
+              </select>
+            </div>
+            <div>
+              <label for="mf-isnew">New recipe?</label>
+              <select id="mf-isnew">
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Favorites</label>
+              <div class="row">
+                <label class="chip"><input type="checkbox" id="fav-dani"/> Dani</label>
+                <label class="chip"><input type="checkbox" id="fav-dan"/> Dan</label>
+                <label class="chip"><input type="checkbox" id="fav-landen"/> Landen</label>
+                <label class="chip"><input type="checkbox" id="fav-landen-dislike"/> LDislike</label>
+              </div>
+            </div>
+            <div>
+              <label for="mf-notes">Comments / Notes</label>
+              <input id="mf-notes" type="text" placeholder="Optional notes" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Ingredients — Pantry</label>
+              <input id="ing-pantry" type="text" placeholder="comma separated (e.g., noodles, rice)" />
+            </div>
+            <div>
+              <label>Ingredients — Fresh</label>
+              <input id="ing-fresh" type="text" placeholder="e.g., tomatoes, lettuce" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Ingredients — Frozen</label>
+              <input id="ing-frozen" type="text" placeholder="e.g., peas" />
+            </div>
+            <div>
+              <label>Ingredients — Other</label>
+              <input id="ing-other" type="text" placeholder="e.g., sauce" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <button class="btn primary" id="btn-add-meal">Add meal</button>
+            <button class="btn ghost" id="btn-cancel-form" title="Cancel">Cancel</button>
+            <button class="btn ghost" id="btn-clear-form" title="Clear form">Clear</button>
+            <button class="btn bad hidden" id="btn-delete-meal" title="Delete this meal">Delete Meal</button>
+          </div>
+          <div class="sub" style="margin-top:6px">Tip: ingredients can be messy text. Separate with commas if helpful.</div>
+        </div>
+      </div>
+
+      <!-- Meal list -->
+      <div class="meal-list" id="meal-list"></div>
+    </section>
+
+    <!-- PLANNER TAB -->
+    <section id="planner" class="panel hidden">
+      <h2 style="margin-top:0">Planner</h2>
+
+      <div class="controls">
+        <div class="grid-2">
+          <div>
+            <label for="span-weeks">Plan length</label>
+            <select id="span-weeks">
+              <option value="1">1 week</option>
+              <option value="3" selected>3 weeks (default)</option>
+              <option value="4">4 weeks</option>
+              <option value="12">3 months</option>
+            </select>
+          </div>
+          <div>
+            <label for="seed">Seed (any text or numbers)</label>
+            <input id="seed" type="text" placeholder="e.g., 42 or pizza-7" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <label class="chip"><input type="checkbox" id="opt-include-new"/> Include up to 1 new meal (2 max if 4 weeks)</label>
+          <label class="chip"><input type="checkbox" id="opt-no-repeat-30" checked/> No repeat within 30 days (unless favorited)</label>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn primary" id="btn-generate">Generate plan</button>
+          <button class="btn" id="btn-save-plan" title="Save plan to history">Save plan</button>
+          <button class="btn ghost" id="btn-clear-plan" title="Clear current view">Clear</button>
+        </div>
+        <div class="sub" style="margin-top:6px">Rules baked in: Beef > Chicken > Other (soft). Max 2-day same protein streak. Sundays are "On Your Own". Every 3rd Saturday (in a 3‑week block) is blank. Beef subtype not repeated on consecutive days (Ground may repeat up to 2 days).
+        </div>
+      </div>
+
+      <section class="panel" style="margin-top:16px;">
+        <h3 style="margin-top:0">Week view</h3>
+        <div id="week-view" class="calendar week"></div>
+        <div id="week-ingredients" class="week-ingredients hidden"></div>
+      </section>
+
+      <section class="panel" style="margin-top:16px;">
+        <h3 style="margin-top:0">Multi-week grid</h3>
+        <div id="multi-grid"></div>
+      </section>
+
+      <section class="panel" style="margin-top:16px;">
+        <h3 style="margin-top:0">Messages</h3>
+        <div id="messages" class="sub"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+  // ========= Utilities =========
+  const $ = (sel, el=document) => el.querySelector(sel);
+  const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+  const fmt = (d) => d.toISOString().split('T')[0];
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  function uuid() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random()*16|0, v = c === 'x' ? r : (r&0x3|0x8); return v.toString(16);
+    });
+  }
+
+  // Seeded PRNG (string -> 32-bit -> mulberry32)
+  function xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i=0; i<str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function() {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    }
+  }
+  function mulberry32(a) {
+    return function() {
+      var t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+  }
+  function seededRngFrom(seedStr) {
+    const gen = xmur3(String(seedStr || 'seed'));
+    return mulberry32(gen());
+  }
+  function pickWeighted(rng, items, weights) {
+    const total = weights.reduce((a,b)=>a+b,0);
+    let roll = rng()*total;
+    for (let i=0;i<items.length;i++) {
+      if (roll < weights[i]) return items[i];
+      roll -= weights[i];
+    }
+    return items[items.length-1];
+  }
+
+  // ========= Storage =========
+  const KEYS = {
+    meals: 'fmp:meals',
+    history: 'fmp:history', // array of {id, startDate, days:[{date, mealId|null, note?}]}
+    lastServed: 'fmp:lastServed' // map mealId -> ISO date string
+  };
+
+  function loadMeals() {
+    const raw = localStorage.getItem(KEYS.meals);
+    if (raw) return JSON.parse(raw);
+    // Seed with Test Chicken
+    const seed = [{
+      id: uuid(), name: 'Test Chicken', protein: 'chicken', beefSubtype: '', isNew: false,
+      danFav: false, daniFav: false, landenFav: false, landenDislike: false,
+      ingredients: { pantry: 'noodles', fresh: '', frozen: '', other: '' },
+      notes: ''
+    }];
+    localStorage.setItem(KEYS.meals, JSON.stringify(seed));
+    return seed;
+  }
+  function saveMeals(meals) { localStorage.setItem(KEYS.meals, JSON.stringify(meals)); renderMeals(); }
+  function loadHistory() { return JSON.parse(localStorage.getItem(KEYS.history) || '[]'); }
+  function saveHistory(hist) { localStorage.setItem(KEYS.history, JSON.stringify(hist)); }
+  function loadLastServed() { return JSON.parse(localStorage.getItem(KEYS.lastServed) || '{}'); }
+  function saveLastServed(map) { localStorage.setItem(KEYS.lastServed, JSON.stringify(map)); }
+
+  // ========= State =========
+  let MEALS = loadMeals();
+
+  // ========= Meals UI =========
+  function clearForm() {
+    $('#mf-name').value = '';
+    $('#mf-protein').value = 'chicken';
+    $('#mf-beef-sub').value = '';
+    $('#mf-other-sub').value = '';
+    $('#mf-isnew').value = 'false';
+    $('#fav-dani').checked = false;
+    $('#fav-dan').checked = false;
+    $('#fav-landen').checked = false;
+    $('#fav-landen-dislike').checked = false;
+    $('#mf-notes').value = '';
+    $('#ing-pantry').value = '';
+    $('#ing-fresh').value = '';
+    $('#ing-frozen').value = '';
+    $('#ing-other').value = '';
+    updateSubtypeVisibility();
+  }
+  function updateSubtypeVisibility(){
+    const protein = $('#mf-protein').value;
+    const isBeef = protein === 'beef';
+    const isOther = protein === 'other';
+    
+    // Beef subtype
+    $('#mf-beef-sub').parentElement.style.opacity = isBeef ? '1' : '0.5';
+    $('#mf-beef-sub').disabled = !isBeef;
+    
+    // Other subtype
+    $('#mf-other-sub').parentElement.style.opacity = isOther ? '1' : '0.5';
+    $('#mf-other-sub').disabled = !isOther;
+  }
+
+  function normalizeIngredients(str) {
+    return (str || '')
+      .split(/[,;\n]/g)
+      .map(s=>s.trim())
+      .filter(Boolean);
+  }
+
+  function showAddForm() {
+    $('#meal-form-container').classList.remove('hidden');
+    $('#btn-show-add-form').textContent = 'Cancel';
+    $('#btn-show-add-form').setAttribute('data-action', 'cancel');
+    $('#mf-name').focus();
+  }
+
+  function hideAddForm() {
+    $('#meal-form-container').classList.add('hidden');
+    $('#btn-show-add-form').textContent = '+ Add Meal';
+    $('#btn-show-add-form').setAttribute('data-action', 'add');
+    $('#btn-delete-meal').classList.add('hidden');
+    $('#btn-delete-meal').removeAttribute('data-meal-id');
+    clearForm();
+  }
+
+  function addMeal() {
+    const name = $('#mf-name').value.trim();
+    if (!name) { alert('Please provide a meal name.'); return; }
+    const protein = $('#mf-protein').value;
+    const meal = {
+      id: uuid(),
+      name,
+      protein,
+      beefSubtype: protein==='beef' ? $('#mf-beef-sub').value : '',
+      otherSubtype: protein==='other' ? $('#mf-other-sub').value : '',
+      isNew: $('#mf-isnew').value === 'true',
+      daniFav: $('#fav-dani').checked,
+      danFav: $('#fav-dan').checked,
+      landenFav: $('#fav-landen').checked,
+      landenDislike: $('#fav-landen-dislike').checked,
+      ingredients: {
+        pantry: $('#ing-pantry').value,
+        fresh: $('#ing-fresh').value,
+        frozen: $('#ing-frozen').value,
+        other: $('#ing-other').value,
+      },
+      notes: $('#mf-notes').value.trim()
+    };
+    MEALS.push(meal);
+    saveMeals(MEALS);
+    hideAddForm();
+  }
+
+  function deleteMeal() {
+    const mealId = $('#btn-delete-meal').getAttribute('data-meal-id');
+    if (!mealId) return;
+    
+    const meal = MEALS.find(m => m.id === mealId);
+    if (!meal) return;
+    
+    if (!confirm(`Are you sure you want to delete "${meal.name}"? This action cannot be undone.`)) return;
+    
+    MEALS = MEALS.filter(m => m.id !== mealId);
+    saveMeals(MEALS);
+    hideAddForm();
+  }
+
+  function mealChips(m) {
+    const chips = [];
+    let proteinDisplay = m.protein;
+    if (m.protein === 'beef' && m.beefSubtype) {
+      proteinDisplay += ' · ' + m.beefSubtype;
+    } else if (m.protein === 'other' && m.otherSubtype) {
+      proteinDisplay += ' · ' + m.otherSubtype;
+    }
+    chips.push(`<span class="chip">${proteinDisplay}</span>`);
+    if (m.isNew) chips.push('<span class="chip warn">New</span>');
+    if (m.daniFav) chips.push('<span class="chip good">Dani ❤</span>');
+    if (m.danFav) chips.push('<span class="chip good">Dan ❤</span>');
+    if (m.landenFav) chips.push('<span class="chip good">Landen ❤</span>');
+    if (m.landenDislike) chips.push('<span class="chip bad">Landen ✖</span>');
+    return chips.join(' ');
+  }
+
+  function renderMeals() {
+    // KPIs
+    const k = $('.kpis');
+    const bc = MEALS.filter(m=>m.protein==='beef').length;
+    const cc = MEALS.filter(m=>m.protein==='chicken').length;
+    const oc = MEALS.filter(m=>m.protein==='other').length;
+    k.innerHTML = `
+      <div class="card">Total: <b>${MEALS.length}</b></div>
+      <div class="card">Beef: <b>${bc}</b></div>
+      <div class="card">Chicken: <b>${cc}</b></div>
+      <div class="card">Other: <b>${oc}</b></div>
+    `;
+
+    // filters
+    const term = ($('#search').value || '').toLowerCase();
+    const pflt = $('#flt-protein').value;
+    const nf = $('#flt-new').value;
+    const ff = $('#flt-favs').value;
+
+    const list = $('#meal-list');
+    const meals = MEALS.filter(m => {
+      if (term && !`${m.name} ${m.ingredients.pantry} ${m.ingredients.fresh} ${m.ingredients.frozen} ${m.ingredients.other}`.toLowerCase().includes(term)) return false;
+      if (pflt && m.protein !== pflt) return false;
+      if (nf === 'true' && !m.isNew) return false;
+      if (nf === 'false' && m.isNew) return false;
+      if (ff === 'dani' && !m.daniFav) return false;
+      if (ff === 'dan' && !m.danFav) return false;
+      if (ff === 'landen' && !m.landenFav) return false;
+      return true;
+    });
+
+    list.innerHTML = meals.map(m => `
+      <div class="meal-card" data-id="${m.id}">
+        <div class="row" style="justify-content: space-between; align-items: flex-start;">
+          <div>
+            <div style="font-weight:700; font-size:15px;">${m.name}</div>
+            <div style="margin-top:6px;">${mealChips(m)}</div>
+          </div>
+          <div class="row">
+            <button class="btn ghost" data-edit="${m.id}">Edit</button>
+          </div>
+        </div>
+        <div class="sub" style="margin-top:8px;">Ingredients: 
+          <span style="color:#cbd5e1">Pantry</span> ${m.ingredients.pantry || '—'} · 
+          <span style="color:#cbd5e1">Fresh</span> ${m.ingredients.fresh || '—'} · 
+          <span style="color:#cbd5e1">Frozen</span> ${m.ingredients.frozen || '—'} · 
+          <span style="color:#cbd5e1">Other</span> ${m.ingredients.other || '—'}
+        </div>
+        ${m.notes? `<div class="sub" style="margin-top:6px;">Notes: ${m.notes}</div>`:''}
+      </div>
+    `).join('');
+
+    // hook buttons (delete button removed from cards)
+    $$('#meal-list [data-edit]').forEach(btn => btn.addEventListener('click', e => {
+      const id = e.currentTarget.getAttribute('data-edit');
+      const m = MEALS.find(x=>x.id===id); if (!m) return;
+      
+      // Show form and load meal data
+      $('#meal-form-container').classList.remove('hidden');
+      $('#btn-show-add-form').textContent = 'Cancel';
+      $('#btn-show-add-form').setAttribute('data-action', 'cancel');
+      
+      // Show delete button and store meal ID
+      $('#btn-delete-meal').classList.remove('hidden');
+      $('#btn-delete-meal').setAttribute('data-meal-id', m.id);
+      
+      // load into form for quick edits
+      $('#mf-name').value = m.name;
+      $('#mf-protein').value = m.protein; updateSubtypeVisibility();
+      $('#mf-beef-sub').value = m.beefSubtype || '';
+      $('#mf-other-sub').value = m.otherSubtype || '';
+      $('#mf-isnew').value = String(!!m.isNew);
+      $('#fav-dani').checked = !!m.daniFav;
+      $('#fav-dan').checked = !!m.danFav;
+      $('#fav-landen').checked = !!m.landenFav;
+      $('#fav-landen-dislike').checked = !!m.landenDislike;
+      $('#mf-notes').value = m.notes || '';
+      $('#ing-pantry').value = m.ingredients.pantry || '';
+      $('#ing-fresh').value = m.ingredients.fresh || '';
+      $('#ing-frozen').value = m.ingredients.frozen || '';
+      $('#ing-other').value = m.ingredients.other || '';
+      
+      // replace on add
+      $('#btn-add-meal').textContent = 'Save changes';
+      $('#btn-add-meal').onclick = function() {
+        m.name = $('#mf-name').value.trim();
+        m.protein = $('#mf-protein').value;
+        m.beefSubtype = m.protein==='beef' ? $('#mf-beef-sub').value : '';
+        m.otherSubtype = m.protein==='other' ? $('#mf-other-sub').value : '';
+        m.isNew = $('#mf-isnew').value === 'true';
+        m.daniFav = $('#fav-dani').checked;
+        m.danFav = $('#fav-dan').checked;
+        m.landenFav = $('#fav-landen').checked;
+        m.landenDislike = $('#fav-landen-dislike').checked;
+        m.ingredients = {
+          pantry: $('#ing-pantry').value,
+          fresh: $('#ing-fresh').value,
+          frozen: $('#ing-frozen').value,
+          other: $('#ing-other').value,
+        };
+        m.notes = $('#mf-notes').value.trim();
+        saveMeals(MEALS);
+        $('#btn-add-meal').textContent = 'Add meal';
+        $('#btn-add-meal').onclick = addMeal;
+        hideAddForm();
+      };
+    }));
+  }
+
+  // ========= Planner =========
+  function nextMonday() {
+    const d = new Date();
+    const day = d.getDay(); // 0 Sun, 1 Mon
+    const diff = (day === 0 ? 1 : 8 - day); // days until next Monday
+    d.setDate(d.getDate() + diff);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+
+  function dayName(d) { return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; }
+
+  function isFavorite(m) { return !!(m.daniFav || m.danFav || m.landenFav); }
+
+  function aggregateIngredients(days) {
+    const agg = { pantry: [], fresh: [], frozen: [], other: [], proteins: [] };
+    const push = (key, str) => normalizeIngredients(str).forEach(x => agg[key].push(x));
+    days.forEach(day => {
+      if (!day.mealId) return;
+      const m = MEALS.find(mm=>mm.id===day.mealId); if (!m) return;
+      push('pantry', m.ingredients.pantry);
+      push('fresh', m.ingredients.fresh);
+      push('frozen', m.ingredients.frozen);
+      push('other', m.ingredients.other);
+      
+      // Add protein info
+      let proteinDisplay = m.protein;
+      if (m.protein === 'beef' && m.beefSubtype) {
+        proteinDisplay += ' · ' + m.beefSubtype;
+      } else if (m.protein === 'other' && m.otherSubtype) {
+        proteinDisplay += ' · ' + m.otherSubtype;
+      }
+      agg.proteins.push(proteinDisplay);
+    });
+    const fmtList = (arr) => arr.length? [...new Set(arr)].sort().join(', ') : '—';
+    return {
+      pantry: fmtList(agg.pantry),
+      fresh: fmtList(agg.fresh),
+      frozen: fmtList(agg.frozen),
+      other: fmtList(agg.other),
+      proteins: fmtList(agg.proteins),
+    };
+  }
+
+  function proteinOf(m) { return m.protein; }
+
+  function generatePlan(opts) {
+    const { weeks, includeNew, noRepeat30, seed } = opts;
+    const rng = seededRngFrom(seed || 'family');
+    const days = [];
+
+    // Build day skeleton (Mon..Sun per week), Sundays OYO; skip 3rd Saturday in each 3-week block logic
+    for (let w=0; w<weeks; w++) {
+      for (let i=0; i<7; i++) {
+        const dayOfWeek = i; // 0=Mon, 1=Tue, ..., 6=Sun
+        const day = { 
+          week: w + 1, 
+          dayOfWeek: dayOfWeek, 
+          label: dayName(new Date(2024, 0, dayOfWeek + 1)), // Get day name
+          mealId: null, 
+          note: '' 
+        };
+        if (dayOfWeek === 6) { day.note = 'On Your Own'; } // Sunday
+        // Skip 3rd Saturday in each 3-week block
+        if (weeks >= 3) {
+          const weekIndex = w;
+          if (weekIndex % 3 === 2 && dayOfWeek === 5) { // Saturday when weekIndex is 2,5,8,...
+            day.note = 'Skipped (3rd Saturday)';
+          }
+        }
+        days.push(day);
+      }
+    }
+
+    // Counters and helpers
+    const lastServed = loadLastServed();
+    let lastProtein = null, streak = 0;
+    let lastBeefSubtype = '', beefSubtypeStreak = 0; // consecutive beef subtype
+
+    const counts = { beef:0, chicken:0, other:0 };
+    const desiredWeights = { beef: 0.45, chicken: 0.35, other: 0.20 }; // soft
+
+    let newMealsUsed = 0;
+    const newCap = weeks >= 4 ? 2 : 1;
+
+    function eligibleMealsForDate(dateISO) {
+      const date = new Date(dateISO);
+      return MEALS.filter(m => {
+        // no-repeat window unless favorite
+        if (noRepeat30 && !isFavorite(m)) {
+          const ls = lastServed[m.id];
+          if (ls) {
+            const diff = Math.floor((date - new Date(ls)) / (1000*60*60*24));
+            if (diff >= -1 && diff < 30) return false; // block if served within past 30 days or in future within this plan
+          }
+        }
+        return true;
+      });
+    }
+
+    for (let idx=0; idx<days.length; idx++) {
+      const day = days[idx];
+      const dn = new Date(day.date).getDay();
+      if (dn === 0 || day.note.startsWith('Skipped')) continue; // OYO or skip
+
+      // Build pool
+      let pool = eligibleMealsForDate(day.date);
+
+      // Pick preferred protein with soft weights but avoid >2 streak
+      const proteins = ['beef','chicken','other'];
+      const weights = proteins.map(p => {
+        // penalize if would cause 3-day streak
+        if (lastProtein === p && streak >= 2) return 0.01;
+        // bias slightly against overused vs desired
+        const used = counts[p];
+        const target = desiredWeights[p] * (idx+1); // proportional
+        let w = desiredWeights[p] + Math.max(0, (target - used))*0.05;
+        return w;
+      });
+      let targetProtein = pickWeighted(rng, proteins, weights);
+
+      // Filter by target protein first
+      let candidates = pool.filter(m => proteinOf(m) === targetProtein);
+
+      // Enforce beef subtype rule when applicable
+      function filterBeefSubtype(cands) {
+        return cands.filter(m => {
+          if (m.protein !== 'beef') return true;
+          const sub = m.beefSubtype || '';
+          if (!lastBeefSubtype) return true;
+          if (sub === lastBeefSubtype) {
+            if (sub === 'ground') {
+              // allow up to 2 days in a row of ground
+              return beefSubtypeStreak < 2;
+            }
+            return false; // disallow same non-ground subtype twice
+          }
+          return true;
+        });
+      }
+      candidates = filterBeefSubtype(candidates);
+
+      // If none, relax protein balancing first
+      if (candidates.length === 0) {
+        candidates = pool.filter(m => {
+          if (lastProtein === m.protein && streak >= 2) return false; // still avoid 3-day streaks
+          return true;
+        });
+        candidates = filterBeefSubtype(candidates);
+      }
+
+      // If still none, give up with message
+      if (candidates.length === 0) {
+        $('#messages').innerHTML = 'Could not satisfy constraints. Try toggling options or adding more meals.';
+        return { days };
+      }
+
+      // Prefer including new meal if we still can and includeNew=true
+      if (includeNew && newMealsUsed < newCap) {
+        const newCands = candidates.filter(m=>m.isNew);
+        if (newCands.length) {
+          // 50% chance to pick a new one until cap is hit
+          if (rng() < 0.5) candidates = newCands;
+        }
+      }
+
+      // Avoid repeating same meal within plan so far
+      const usedIds = new Set(days.filter(d=>d.mealId).map(d=>d.mealId));
+      const uniq = candidates.filter(m=>!usedIds.has(m.id));
+      if (uniq.length) candidates = uniq;
+
+      // Pick one
+      const pick = candidates[Math.floor(rng()*candidates.length)];
+      day.mealId = pick.id;
+
+      // Update counters
+      if (pick.protein === lastProtein) streak++; else { lastProtein = pick.protein; streak = 1; }
+      if (pick.protein === 'beef') {
+        const sub = pick.beefSubtype || '';
+        if (sub === lastBeefSubtype) beefSubtypeStreak++; else { lastBeefSubtype = sub; beefSubtypeStreak = 1; }
+      } else {
+        lastBeefSubtype = ''; beefSubtypeStreak = 0;
+      }
+      counts[pick.protein]++;
+
+      // Mark as planned for lastServed consideration within this generation
+      lastServed[pick.id] = day.date;
+    }
+
+    return { days };
+  }
+
+  function renderWeek(days) {
+    // Show first week (W1 Mon-Sun)
+    const weekDays = days.slice(0, 7);
+
+    const el = $('#week-view');
+    el.innerHTML = weekDays.map(d => {
+      const m = MEALS.find(mm=>mm.id===d.mealId);
+      return `<div class="day">
+        <div class="date">W${d.week} ${d.label}</div>
+        ${d.note? `<div class="oyoline">${d.note}</div>` : ''}
+        ${m? `<div class="meal-name">${m.name}</div>`: (!d.note? '<div class="sub">(unassigned)</div>':'')}
+        ${m? `<div class="sub" style="margin-top:6px;">Pantry ${m.ingredients.pantry||'—'} · Fresh ${m.ingredients.fresh||'—'} · Frozen ${m.ingredients.frozen||'—'} · Other ${m.ingredients.other||'—'}</div>`:''}
+      </div>`;
+    }).join('');
+
+    // Ingredients aggregate
+    const agg = aggregateIngredients(weekDays);
+    const wi = $('#week-ingredients');
+    wi.classList.remove('hidden');
+    wi.innerHTML = `<b>Aggregate ingredients (W${weekDays[0]?.week || 1}):</b><br>
+      <div class="sub">Protein: ${agg.proteins}</div>
+      <div class="sub">Pantry: ${agg.pantry}</div>
+      <div class="sub">Fresh: ${agg.fresh}</div>
+      <div class="sub">Frozen: ${agg.frozen}</div>
+      <div class="sub">Other: ${agg.other}</div>`;
+  }
+
+  function renderMulti(days) {
+    // Render rows of 7 days (Mon..Sun)
+    const grid = $('#multi-grid');
+    grid.innerHTML = '';
+    let idx = 0;
+    while (idx < days.length) {
+      const slice = days.slice(idx, idx+7);
+      const row = document.createElement('div');
+      row.className = 'calendar week';
+      row.innerHTML = slice.map(d => {
+        const m = MEALS.find(mm=>mm.id===d.mealId);
+        return `<div class="day">
+          <div class="date">W${d.week} ${d.label}</div>
+          ${d.note? `<div class="oyoline">${d.note}</div>` : ''}
+          ${m? `<div class="meal-name">${m.name}</div>`: (!d.note? '<div class="sub">(unassigned)</div>':'')}
+        </div>`;
+      }).join('');
+      grid.appendChild(row);
+      idx += 7;
+    }
+  }
+
+  function savePlan(days) {
+    const hist = loadHistory();
+    const id = uuid();
+    hist.push({ id, startDate: fmt(new Date()), days });
+    saveHistory(hist);
+    // update lastServed based on saved plan
+    const ls = loadLastServed();
+    days.forEach(d => { if (d.mealId) ls[d.mealId] = fmt(new Date()); });
+    saveLastServed(ls);
+  }
+
+  // ========= Tonight Tab =========
+  function getTodaysDate() {
+    return fmt(new Date());
+  }
+
+  function findTodaysPlannedMeal() {
+    const today = getTodaysDate();
+    const history = loadHistory();
+    
+    // Look through recent plans to find today's meal
+    for (let plan of history.slice().reverse()) {
+      const day = plan.days.find(d => d.date === today);
+      if (day && day.mealId) {
+        return MEALS.find(m => m.id === day.mealId);
+      }
+    }
+    return null;
+  }
+
+  function getRecentMeals(days = 3) {
+    const recent = [];
+    const history = loadHistory();
+    const today = new Date();
+    
+    for (let i = 1; i <= days; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      const dateStr = fmt(date);
+      
+      for (let plan of history.slice().reverse()) {
+        const day = plan.days.find(d => d.date === dateStr);
+        if (day && day.mealId) {
+          const meal = MEALS.find(m => m.id === day.mealId);
+          if (meal) {
+            recent.push({ date: dateStr, meal, dayName: dayName(date) });
+            break;
+          }
+        }
+      }
+    }
+    return recent;
+  }
+
+  function getUpcomingMeals(days = 3) {
+    const upcoming = [];
+    const history = loadHistory();
+    const today = new Date();
+    
+    for (let i = 1; i <= days; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      const dateStr = fmt(date);
+      
+      for (let plan of history.slice().reverse()) {
+        const day = plan.days.find(d => d.date === dateStr);
+        if (day && day.mealId) {
+          const meal = MEALS.find(m => m.id === day.mealId);
+          if (meal) {
+            upcoming.push({ date: dateStr, meal, dayName: dayName(date) });
+            break;
+          }
+        }
+      }
+    }
+    return upcoming;
+  }
+
+  function getSmartSuggestions() {
+    const lastServed = loadLastServed();
+    const recent = getRecentMeals(7);
+    const recentMealIds = new Set(recent.map(r => r.meal.id));
+    const today = new Date();
+    
+    // Get eligible meals (not served recently, not planned for today)
+    const eligible = MEALS.filter(m => {
+      const lastServedDate = lastServed[m.id];
+      if (lastServedDate) {
+        const daysSince = Math.floor((today - new Date(lastServedDate)) / (1000*60*60*24));
+        if (daysSince < 3) return false; // Don't suggest if served within 3 days
+      }
+      return !recentMealIds.has(m.id);
+    });
+
+    // Score meals based on preferences and variety
+    const scored = eligible.map(meal => {
+      let score = 0;
+      
+      // Boost favorites
+      if (meal.daniFav) score += 3;
+      if (meal.danFav) score += 3;
+      if (meal.landenFav) score += 3;
+      
+      // Boost if not disliked by Landen
+      if (!meal.landenDislike) score += 1;
+      
+      // Slight boost for new meals
+      if (meal.isNew) score += 1;
+      
+      // Variety bonus (avoid recent proteins)
+      const recentProteins = recent.map(r => r.meal.protein);
+      if (!recentProteins.includes(meal.protein)) score += 2;
+      
+      return { meal, score };
+    });
+
+    // Sort by score and return top 4
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4)
+      .map(item => ({
+        meal: item.meal,
+        reason: getSuggestionReason(item.meal, item.score)
+      }));
+  }
+
+  function getSuggestionReason(meal, score) {
+    const reasons = [];
+    if (meal.daniFav || meal.danFav || meal.landenFav) reasons.push('Family favorite');
+    if (meal.isNew) reasons.push('New recipe');
+    if (!meal.landenDislike) reasons.push('Landen approved');
+    if (score >= 5) reasons.push('Great choice');
+    
+    return reasons.length > 0 ? reasons.join(' • ') : 'Good option';
+  }
+
+  function renderTonightTab() {
+    const todaysMeal = findTodaysPlannedMeal();
+    const recent = getRecentMeals(2);
+    const upcoming = getUpcomingMeals(2);
+    const suggestions = getSmartSuggestions();
+
+    // Render main tonight section
+    const mainEl = $('#tonight-main');
+    if (todaysMeal) {
+      mainEl.innerHTML = `
+        <div class="tonight-meal-card">
+          <div class="tonight-meal-name">${todaysMeal.name}</div>
+          <div class="tonight-meal-details">
+            ${mealChips(todaysMeal)}
+          </div>
+          <div class="tonight-meal-details">
+            <strong>Ingredients:</strong><br>
+            <span style="color:#cbd5e1">Pantry</span> ${todaysMeal.ingredients.pantry || '—'} • 
+            <span style="color:#cbd5e1">Fresh</span> ${todaysMeal.ingredients.fresh || '—'} • 
+            <span style="color:#cbd5e1">Frozen</span> ${todaysMeal.ingredients.frozen || '—'} • 
+            <span style="color:#cbd5e1">Other</span> ${todaysMeal.ingredients.other || '—'}
+          </div>
+          ${todaysMeal.notes ? `<div class="tonight-meal-details"><strong>Notes:</strong> ${todaysMeal.notes}</div>` : ''}
+          <div class="tonight-meal-actions">
+            <button class="btn primary" id="btn-change-tonight">Change Meal</button>
+            <button class="btn ghost" id="btn-view-recipe">View Recipe</button>
+          </div>
+        </div>
+      `;
+    } else {
+      mainEl.innerHTML = `
+        <div class="no-meal-planned">
+          <div style="font-size: 18px; margin-bottom: 8px;">No meal planned for tonight</div>
+          <div>Use the suggestions below or plan a meal quickly!</div>
+        </div>
+      `;
+    }
+
+    // Render recent and upcoming
+    const recentEl = $('#recent-meals');
+    let recentHtml = '';
+    if (recent.length > 0) {
+      recentHtml += '<strong>Recent:</strong><br>';
+      recent.forEach(r => {
+        recentHtml += `${r.dayName}: ${r.meal.name}<br>`;
+      });
+    }
+    if (upcoming.length > 0) {
+      recentHtml += '<br><strong>Upcoming:</strong><br>';
+      upcoming.forEach(u => {
+        recentHtml += `${u.dayName}: ${u.meal.name}<br>`;
+      });
+    }
+    recentEl.innerHTML = recentHtml || 'No recent or upcoming meals found.';
+
+    // Render suggestions
+    const suggestionsEl = $('#suggestions-list');
+    if (suggestions.length > 0) {
+      suggestionsEl.innerHTML = suggestions.map(s => `
+        <div class="meal-card" data-id="${s.meal.id}">
+          <div class="row" style="justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div style="font-weight:700; font-size:15px;">${s.meal.name}</div>
+              <div style="margin-top:6px;">${mealChips(s.meal)}</div>
+              <div class="suggestion-reason">${s.reason}</div>
+            </div>
+            <div class="row">
+              <button class="btn primary" data-select="${s.meal.id}">Select</button>
+            </div>
+          </div>
+          <div class="sub" style="margin-top:8px;">Ingredients: 
+            <span style="color:#cbd5e1">Pantry</span> ${s.meal.ingredients.pantry || '—'} • 
+            <span style="color:#cbd5e1">Fresh</span> ${s.meal.ingredients.fresh || '—'} • 
+            <span style="color:#cbd5e1">Frozen</span> ${s.meal.ingredients.frozen || '—'} • 
+            <span style="color:#cbd5e1">Other</span> ${s.meal.ingredients.other || '—'}
+          </div>
+        </div>
+      `).join('');
+    } else {
+      suggestionsEl.innerHTML = '<div class="sub">No suggestions available. Add more meals to get better suggestions!</div>';
+    }
+
+    // Hook up suggestion buttons
+    $$('#suggestions-list [data-select]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const mealId = e.currentTarget.getAttribute('data-select');
+        selectMealForTonight(mealId);
+      });
+    });
+
+    // Hook up action buttons
+    const changeBtn = $('#btn-change-tonight');
+    if (changeBtn) {
+      changeBtn.addEventListener('click', () => {
+        // Scroll to suggestions
+        document.querySelector('.suggestions').scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+  }
+
+  function selectMealForTonight(mealId) {
+    const meal = MEALS.find(m => m.id === mealId);
+    if (!meal) return;
+
+    // Create a simple plan for today
+    const today = getTodaysDate();
+    const history = loadHistory();
+    
+    // Check if there's already a plan for today
+    let existingPlan = history.find(plan => 
+      plan.days.some(day => day.date === today)
+    );
+
+    if (existingPlan) {
+      // Update existing plan
+      const day = existingPlan.days.find(d => d.date === today);
+      if (day) {
+        day.mealId = mealId;
+        day.note = '';
+      }
+    } else {
+      // Create new plan for today
+      const newPlan = {
+        id: uuid(),
+        startDate: today,
+        days: [{
+          date: today,
+          mealId: mealId,
+          note: ''
+        }]
+      };
+      history.push(newPlan);
+    }
+
+    saveHistory(history);
+    
+    // Update last served
+    const lastServed = loadLastServed();
+    lastServed[mealId] = today;
+    saveLastServed(lastServed);
+
+    // Refresh the display
+    renderTonightTab();
+    
+    // Show success message
+    const mainEl = $('#tonight-main');
+    const originalContent = mainEl.innerHTML;
+    mainEl.innerHTML = `
+      <div class="tonight-meal-card" style="border-color: var(--good);">
+        <div style="color: var(--good); font-size: 18px; margin-bottom: 8px;">✅ Meal selected!</div>
+        <div class="tonight-meal-name">${meal.name}</div>
+        <div class="tonight-meal-details">${mealChips(meal)}</div>
+      </div>
+    `;
+    
+    setTimeout(() => {
+      renderTonightTab();
+    }, 2000);
+  }
+
+  // ========= Wire up =========
+  function init() {
+    // tabs
+    $$('.tab-btn').forEach(btn => btn.addEventListener('click', e => {
+      const tab = e.currentTarget.getAttribute('data-tab');
+      $$('.tab-btn').forEach(b=>b.classList.toggle('active', b===e.currentTarget));
+      $('#tonight').classList.toggle('hidden', tab!=='tonight');
+      $('#meals').classList.toggle('hidden', tab!=='meals');
+      $('#planner').classList.toggle('hidden', tab!=='planner');
+      
+      // Refresh tonight tab when switching to it
+      if (tab === 'tonight') {
+        renderTonightTab();
+      }
+    }));
+
+    // form hooks
+    $('#mf-protein').addEventListener('change', updateSubtypeVisibility);
+    $('#btn-add-meal').addEventListener('click', addMeal);
+    $('#btn-clear-form').addEventListener('click', clearForm);
+    $('#btn-cancel-form').addEventListener('click', hideAddForm);
+    $('#btn-delete-meal').addEventListener('click', deleteMeal);
+    $('#btn-show-add-form').addEventListener('click', function() {
+      const action = this.getAttribute('data-action');
+      if (action === 'cancel') {
+        hideAddForm();
+      } else {
+        showAddForm();
+      }
+    });
+
+    // filters
+    $('#search').addEventListener('input', renderMeals);
+    $('#flt-protein').addEventListener('change', renderMeals);
+    $('#flt-favs').addEventListener('change', renderMeals);
+    $('#flt-new').addEventListener('change', renderMeals);
+
+    // planner inputs (no longer need start date)
+
+    $('#btn-generate').addEventListener('click', () => {
+      const opts = {
+        weeks: parseInt($('#span-weeks').value, 10),
+        includeNew: $('#opt-include-new').checked,
+        noRepeat30: $('#opt-no-repeat-30').checked,
+        seed: $('#seed').value || 'family'
+      };
+      const { days } = generatePlan(opts);
+      renderWeek(days);
+      renderMulti(days);
+      $('#messages').textContent = 'Plan generated. Review and Save if you like it.';
+      window.__CURRENT_PLAN__ = days;
+    });
+
+    $('#btn-save-plan').addEventListener('click', () => {
+      const days = window.__CURRENT_PLAN__;
+      if (!days || !days.length) { alert('No plan to save. Generate one first.'); return; }
+      savePlan(days);
+      $('#messages').textContent = 'Plan saved to history. Future generations will respect the 30-day no-repeat (unless favorite).';
+    });
+
+    $('#btn-clear-plan').addEventListener('click', () => {
+      $('#week-view').innerHTML = '';
+      $('#multi-grid').innerHTML = '';
+      $('#week-ingredients').classList.add('hidden');
+      $('#messages').textContent = '';
+      window.__CURRENT_PLAN__ = null;
+    });
+
+    // Tonight tab quick actions
+    $('#btn-plan-tonight').addEventListener('click', () => {
+      // Scroll to suggestions
+      document.querySelector('.suggestions').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    $('#btn-plan-week').addEventListener('click', () => {
+      // Switch to planner tab and set up for this week
+      $('#span-weeks').value = '1';
+      
+      // Switch to planner tab
+      $$('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === 'planner'));
+      $('#tonight').classList.add('hidden');
+      $('#meals').classList.add('hidden');
+      $('#planner').classList.remove('hidden');
+    });
+
+    $('#btn-whats-in-fridge').addEventListener('click', () => {
+      // Simple ingredient-based suggestion (placeholder for now)
+      alert('Ingredient-based suggestions coming soon! For now, use the smart suggestions below.');
+    });
+
+    $('#btn-shopping-list').addEventListener('click', () => {
+      const todaysMeal = findTodaysPlannedMeal();
+      if (todaysMeal) {
+        const ingredients = [];
+        if (todaysMeal.ingredients.pantry) ingredients.push(`Pantry: ${todaysMeal.ingredients.pantry}`);
+        if (todaysMeal.ingredients.fresh) ingredients.push(`Fresh: ${todaysMeal.ingredients.fresh}`);
+        if (todaysMeal.ingredients.frozen) ingredients.push(`Frozen: ${todaysMeal.ingredients.frozen}`);
+        if (todaysMeal.ingredients.other) ingredients.push(`Other: ${todaysMeal.ingredients.other}`);
+        
+        const shoppingList = `Shopping list for ${todaysMeal.name}:\n\n${ingredients.join('\n')}`;
+        
+        // Copy to clipboard
+        navigator.clipboard.writeText(shoppingList).then(() => {
+          alert('Shopping list copied to clipboard!');
+        }).catch(() => {
+          // Fallback: show in alert
+          alert(shoppingList);
+        });
+      } else {
+        alert('No meal planned for tonight. Select a meal first!');
+      }
+    });
+
+    // initial render
+    renderMeals();
+    clearForm();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

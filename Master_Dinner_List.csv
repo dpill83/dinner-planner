@@ -1,0 +1,56 @@
+﻿#,Meal,Protein,Cold,Fresh,Pantry,Other,New?,Dani F,Dan F,L Fav
+1,Spaghetti with Meat Sauce,Ground,"Frozen meatballs (opt), parm",,"pasta, tomato sauce",,,1,,1
+2,Meatball Subs,Ground,,,,,yes,,,1
+3,Tacos,Ground,"cheese, sour cream","lettuce, tomato, onion, cilantro","tortillas, shells, salsa, olives, taco sauce",Avacado (opt),,1,1,1
+4,Taco Pizza,Ground,cheese,"lettuce, tomato","taco sauce, refried beans, taco chips",GF Crust,,1,1,1
+5,Meatloaf,Ground,"egg, worcestershire","onion, garlic","GF breadcrumbs, ",ketchup mustard,,1,,1
+6,Smash Burgers,Ground,cheese,onion,,buns,,1,1,1
+7,Sloppy Joes,Ground,,,sloppy joe sauce,buns,,1,,1
+8,Lasagna,Ground,"ricotta, mozz, parm,","garlic, onion","GF noodles, tomato sauce",,,1,,1
+9,Chili,Ground,,"onion, garlic","beans, tomato sauce, diced tomatoes","chili powder, cumin, V8 (opt)",,,1,1
+10,Taco Casserole,Ground,,,,,,,,0
+11,Korean Beef Bowl,Ground,,"onion, cilantro (opt)","rice, soy sauce",brown sugar,,1,,0
+12,Stuffed Peppers,Ground,cheese,"tomatoes, onion, garlic, bell peppers","rice, canned tomatoes",,,,,0
+13,Tater Tot Casserole,Ground,"tater tots, cheese, green beans, onion, garlic",,cream of soup,,,1,,0
+14,Beef & Rice Skillet Meal,Ground,cheese,"tomatoes, onion, garlic, bell pepper","rice, taco seasoning, beans",,,,,0
+15,Nachos,Ground,queso cheese,,chips,,,,1,
+16,Shepherd’s Pie,Ground,,,,,,,,
+17,Beef Stir Fry,Stew,Broccoli,"onion, pepper, ","sauce, rice",stir fry veggies,,1,,0
+18,Beef Stroganoff,Stew,sour cream,"mushrooms, onion, garlic",,,,,,0
+19,Basic Seasoned Steaks,Steak,frozen veggie,potatoes,,,,,1,1
+20,Mississippi Pot Roast,Roast,butter,,"beef bouillon, jar peppers, ranch packet",,,,,0
+21,Traditional Roast Beef,Roast,,"potatoe, carrot, onion","bouillon, broth",,,,,0
+22,Pork Roast,Pork,,,,,yes,,,?
+23,Brats,Pork,,onions,buns,beer,,1,,1
+24,Pork Chops,Pork,,,,,,1,,1
+25,Pork Ribs,Pork,,,,BBQ,,,,1
+26,Pulled Pork Sandwiches,Pork,,,,,,,,1
+27,Ham Hock & Bean Soup,Pork,,"onion, garlic, carrots","dried beans, broth","bay leaf, celery",,,,0
+28,Chicken Quesadillas/Tacos,Chx,cheese,,taco seasoning,tortillas,,,1,1
+29,BBQ Chicken,Chx,,,BBQ sauce,buns (opt),,,1,1
+30,Buffalo Chicken Wings,Chx,ranch/blue cheese,,buffalo/mild sauce,garlic/parm (opt),,,1,1
+31,Air-Fried Chicken Wings,Chx,,,dry rub or sauce,,,,1,1
+32,Chicken Fajitas,Chx,,"onions, peppers",,tortillas,,,,1
+33,Chicken Parmesan,Chx,mozzarella cheese,,"breading for chicken, marinara sauce",,,,,1
+34,Grilled Chicken Sandwiches,Chx,"cheese, mayo","lettuce, tomato, avocado",,"buns,fancy bread",,,,1
+35,Honey Garlic Chicken,Chx,butter,garlic,"soy sauce, honey, onion powder",,,,,1
+36,Chicken Stir-Fry,Chx,Broccoli,"peppers, onion, cilantro (opt)","sauce, rice, noodles","water chestnut, baby corn",,1,,0
+37,Chicken & Rice Casserole,Chx,"peas, shredded cheese, butter","garlic, onion","rice, cream soup",,,,1,0
+38,Chicken and Vegetable Soup,Chx,,,,,yes,,,0
+39,Baked/Bread Chx Leg/thighs,Chx,,"potatoes, carrots, onions",,,,1,,
+40,BBQ Chicken Pizza,Chx,,,,,yes,,1,
+41,Chicken and Dumplings,Chx,,,,,yes,,,
+42,Chicken Alfredo,Chx,,,,,yes,,,
+43,Fried Chicken,Chx,,,,,yes,,,
+44,Grilled Kebobs,Other,,"mushroom, onion, pepper, tomato",canned pinapple,,,,1,1
+45,Make-Your-Own Pizza,Other,"cheese, pepperoni, sausage crumble","onion, green pepper","crust, pizza sauce",,,1,,1
+46,Italian Sausage Pasta Bake,Other,,,,,yes,,1,1
+47,Grilled Cheese & Tomato Soup,Other,"cheese, butter",,"bread, tomato soup",,,,1,1
+48,Breakfast/Egg-Based Dishes,Other,"eggs, hash browns",cilantro (opt),pancakes,tortillas,,,1,1
+49,Jambalaya,Other,turkey sausage or shrimp,"bell pepper, onion, garlic, tomatoes","rice, broth, cajon seasoning",,,1,,0
+50,Mac & Cheese,Other,"milk, butter",,"noodles, velveeta",,,,1,0
+51,Baked Potatoes with Toppings,Other,"cheese, sour cream, butter",,,chives,,,1,0
+52,Baked Ziti,Other,,,,,yes,,,
+53,Hot dogs,Other,turkey dogs,onion,buns,ketchup mustard,,,,
+54,Fish Bake (white fish),Fish,butter,garlic,,lemon juice,,,1,1
+55,Tuna Sandwich,Fish,,,,,,,1,0
